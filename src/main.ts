@@ -84,8 +84,13 @@ class editorPlugin implements PluginValue {
 				enter: (node) => {
 					// Handle tags in the text region.
 					if (node.name.contains("hashtag-end")) {
+						// Step backwards to find the start of the tag.
+						let { from } = node;
+						while (from > 0 && view.state.sliceDoc(from - 1, from) !== "#")
+							from--;
+
 						// Do not render if falls under selection (cursor) range.
-						const extendedFrom = node.from - 1;
+						const extendedFrom = from - 1;
 						const extendedTo = node.to + 1;
 
 						for (const range of view.state.selection.ranges) {
@@ -94,9 +99,6 @@ class editorPlugin implements PluginValue {
 							}
 						}
 
-						// Step backwards to find the start of the tag.
-						let { from } = node;
-						while (view.state.sliceDoc(from - 1, from) !== "#") from--;
 						const text = view.state.sliceDoc(from, node.to);
 
 						builder.add(
