@@ -4,7 +4,11 @@ This plugin renders only the basename for tags while maintaining the nested stru
 
 It also appends a new class name (`basename-tag`) so it's possible to add custom style to it.
 
-**This is not actively maintained. As I haven't used Obsidian much, and they kept rolling out new features so it's a bit hard to keep up. I am currently busy with other projects also. Feel free to do a PR if you want to add something. The code structure is very simple. Issues aren't guaranteed to be resolved promptly but I'll try my best.**
+> [!NOTE]
+> **Maintenance mode.** I no longer use Obsidian: my notes have moved to a custom database system of my own, so this
+> plugin is not actively developed. It is not archived either. It is kept working with the latest Obsidian release
+> through AI-agent-assisted updates: bug fixes and API compatibility only. **No feature requests will be taken.** If
+> you need a feature, please fork the repo; the code is a single small file.
 
 ![](pic/basetag.gif)
 
