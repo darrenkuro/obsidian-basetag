@@ -29,7 +29,7 @@ span.basename-tag[data-tag*="dog"]::before {
 }
 ```
 
-# Version 1.2.2 (December 20th, 2026)
+# Version 1.3 (December 20th, 2026)
 
 - Work with the current Obsidian release.
 - Render tags that include underscores in editing mode.
