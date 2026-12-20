@@ -88,7 +88,7 @@ class editorPlugin implements PluginValue {
 				to,
 				enter: (node) => {
 					// Handle tags in the text region.
-					if (node.name.contains("hashtag-end")) {
+					if (node.name.includes("hashtag-end")) {
 						// Step backwards to find the start of the tag.
 						let { from } = node;
 						while (from > 0 && view.state.sliceDoc(from - 1, from) !== "#")
@@ -134,7 +134,7 @@ class editorPlugin implements PluginValue {
 						// Go up the nodes to find the name for frontmatter, max 20.
 						for (let i = 0; i < 20; i++) {
 							currentNode = currentNode.prevSibling ?? node.node;
-							if (currentNode?.name.contains("atom")) {
+							if (currentNode?.name.includes("atom")) {
 								frontmatterName = view.state.sliceDoc(
 									currentNode.from,
 									currentNode.to,
