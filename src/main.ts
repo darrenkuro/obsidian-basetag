@@ -10,7 +10,7 @@ import {
 	ViewUpdate,
 	WidgetType,
 } from "@codemirror/view";
-import { livePreviewState } from "obsidian";
+import { livePreviewState, requireApiVersion } from "obsidian";
 
 const BASETAG = "basename-tag";
 
@@ -67,7 +67,9 @@ class editorPlugin implements PluginValue {
 	update(update: ViewUpdate): void {
 		if (
 			update.view.composing ||
-			update.view.plugin(livePreviewState)?.mousedown
+			// livePreviewState exists from Obsidian 0.15.3 on.
+			(requireApiVersion("0.15.3") &&
+				update.view.plugin(livePreviewState)?.mousedown)
 		) {
 			this.decorations = this.decorations.map(update.changes);
 		} else if (
