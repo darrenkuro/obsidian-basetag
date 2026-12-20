@@ -189,7 +189,7 @@ const rerenderProperty = () => {
 		.forEach((node: HTMLSpanElement) => {
 			const text = node.textContent ?? "";
 			node.textContent = text.slice(text.lastIndexOf("/") + 1);
-			node.className = BASETAG;
+			node.classList.add(BASETAG);
 			node.dataset.tag = text;
 		});
 }
