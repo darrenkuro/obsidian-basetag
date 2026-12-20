@@ -14,8 +14,8 @@ import { livePreviewState } from "obsidian";
 
 const BASETAG = "basename-tag";
 
-/** Get the current vault name. */
-const getVaultName = () => window.app.vault.getName();
+/** Name of the current vault, set in onload. */
+let vaultName = "";
 
 /** Create a custom tag node from text content (can include #). */
 const createTagNode = (text: string | null, readingMode: boolean) => {
@@ -29,7 +29,7 @@ const createTagNode = (text: string | null, readingMode: boolean) => {
 	// To comply with colorful-tag css seletor
 	node.href = readingMode ? `${text}` : `#${text}`;
 
-	const vaultStr = encodeURIComponent(getVaultName());
+	const vaultStr = encodeURIComponent(vaultName);
 	const queryStr = `tag:${encodeURIComponent(text)}`;
 	node.dataset.uri = `obsidian://search?vault=${vaultStr}&query=${queryStr}`;
 
@@ -187,6 +187,7 @@ export default class TagRenderer extends Plugin {
 	public settings: SettingParams = DEFAULT_SETTING;
 
 	async onload() {
+		vaultName = this.app.vault.getName();
 		this.loadSettings();
 		this.registerEditorExtension(
 			ViewPlugin.fromClass(editorPlugin, {
