@@ -29,6 +29,14 @@ span.basename-tag[data-tag*="dog"]::before {
 }
 ```
 
+# Version 1.2.2 (December 20th, 2026)
+
+- Work with the current Obsidian release.
+- Render tags that include underscores in editing mode.
+- Search the full tag, not the basename, when a tag is clicked.
+- Keep editor decorations on the right tags after edits.
+- Keep Obsidian's own classes on tag pills in properties.
+
 # Version 1.2 (July 30th, 2023)
 
 - Add text change for tags in property as well.
