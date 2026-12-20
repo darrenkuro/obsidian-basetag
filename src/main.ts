@@ -36,7 +36,12 @@ const createTagNode = (text: string | null, readingMode: boolean) => {
 	// Remove the hash tags to conform to the same style.
 	node.textContent = text.slice(text.lastIndexOf("/") + 1).replaceAll("#", "");
 
-	node.onclick = () => window.open(node.dataset.uri);
+	node.onclick = (event) => {
+		// Keep Obsidian's own tag handler from searching the shortened text.
+		event.preventDefault();
+		event.stopPropagation();
+		window.open(node.dataset.uri);
+	};
 
 	return node;
 };
