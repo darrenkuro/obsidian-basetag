@@ -65,7 +65,11 @@ class editorPlugin implements PluginValue {
 			update.view.plugin(livePreviewState)?.mousedown
 		) {
 			this.decorations = this.decorations.map(update.changes);
-		} else if (update.selectionSet || update.viewportChanged) {
+		} else if (
+			update.docChanged ||
+			update.selectionSet ||
+			update.viewportChanged
+		) {
 			this.decorations = this.buildDecorations(update.view);
 		}
 	}
