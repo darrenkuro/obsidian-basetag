@@ -10,7 +10,11 @@ import {
 	ViewUpdate,
 	WidgetType,
 } from "@codemirror/view";
-import { livePreviewState, requireApiVersion } from "obsidian";
+import {
+	editorLivePreviewField,
+	livePreviewState,
+	requireApiVersion,
+} from "obsidian";
 
 const BASETAG = "basename-tag";
 
@@ -83,6 +87,9 @@ class editorPlugin implements PluginValue {
 
 	private buildDecorations(view: EditorView): DecorationSet {
 		const builder = new RangeSetBuilder<Decoration>();
+		// Source mode shows the raw text.
+		if (!view.state.field(editorLivePreviewField, false))
+			return builder.finish();
 
 		for (const { from, to } of view.visibleRanges) {
 			syntaxTree(view.state).iterate({
