@@ -35,6 +35,7 @@ span.basename-tag[data-tag*="dog"]::before {
 - Render tags that include underscores in editing mode.
 - Search the full tag, not the basename, when a tag is clicked.
 - Keep editor decorations on the right tags after edits.
+- Leave tags raw in source mode.
 - Keep Obsidian's own classes on tag pills in properties.
 
 # Version 1.2 (July 30th, 2023)
