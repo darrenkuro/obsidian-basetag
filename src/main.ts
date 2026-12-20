@@ -199,7 +199,7 @@ export default class TagRenderer extends Plugin {
 
 	async onload() {
 		vaultName = this.app.vault.getName();
-		this.loadSettings();
+		await this.loadSettings();
 		this.registerEditorExtension(
 			ViewPlugin.fromClass(editorPlugin, {
 				decorations: (value) =>
@@ -217,7 +217,7 @@ export default class TagRenderer extends Plugin {
 					// Remove class 'tag' so it doesn't get rendered again.
 					node.removeAttribute("class");
 					// Hide this node and append the custom tag node in its place.
-					node.style.display = "none";
+					node.hide();
 					node.parentNode?.insertBefore(
 						createTagNode(node.textContent, true),
 						node,
@@ -238,7 +238,11 @@ export default class TagRenderer extends Plugin {
 		this.addSettingTab(new SettingTab(this.app, this));
 	}
 	async loadSettings() {
-		this.settings = Object.assign(DEFAULT_SETTING, await this.loadData());
+		this.settings = Object.assign(
+			{},
+			DEFAULT_SETTING,
+			(await this.loadData()) as Partial<SettingParams>,
+		);
 	}
 	async saveSettings() {
 		await this.saveData(this.settings);
@@ -258,7 +262,7 @@ class SettingTab extends PluginSettingTab {
 		super(app, plugin);
 	}
 
-	async display() {
+	display() {
 		const { settings: setting } = this.plugin;
 		const { containerEl } = this;
 		containerEl.empty();
