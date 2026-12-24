@@ -1,4 +1,11 @@
-import { App, Plugin, PluginSettingTab, Setting } from "obsidian";
+import {
+	App,
+	MarkdownView,
+	Plugin,
+	PluginSettingTab,
+	Setting,
+	TFile,
+} from "obsidian";
 import { syntaxTree } from "@codemirror/language";
 import { RangeSetBuilder } from "@codemirror/state";
 import {
@@ -190,8 +197,8 @@ class editorPlugin implements PluginValue {
 }
 
 // Rerender Property by changing the text directly
-const rerenderProperty = () => {
-	document
+const rerenderProperty = (root: ParentNode = document) => {
+	root
 		.querySelectorAll(
 			`[data-property-key="tags"] .multi-select-pill-content span:not(.${BASETAG})`,
 		)
@@ -202,6 +209,18 @@ const rerenderProperty = () => {
 			node.dataset.tag = text;
 		});
 }
+
+/** Rerender the Properties of one file: its open notes and the side panel. */
+const rerenderFileProperty = (app: App, file: TFile) => {
+	const { workspace } = app;
+	const leaves = workspace
+		.getLeavesOfType("markdown")
+		.filter((leaf) => (leaf.view as MarkdownView).file === file);
+	// The Properties side panel shows the active file.
+	if (workspace.getActiveFile() === file)
+		leaves.push(...workspace.getLeavesOfType("file-properties"));
+	leaves.forEach((leaf) => rerenderProperty(leaf.view.containerEl));
+};
 
 export default class TagRenderer extends Plugin {
 	public settings: SettingParams = DEFAULT_SETTING;
@@ -237,11 +256,19 @@ export default class TagRenderer extends Plugin {
 
 		// Rerender property by changing the text directly
 		this.registerEvent(
-			this.app.workspace.on("layout-change", rerenderProperty)
+			this.app.workspace.on("layout-change", () => rerenderProperty())
 		);
 
 		this.registerEvent(
-			this.app.workspace.on("file-open", rerenderProperty)
+			this.app.workspace.on("file-open", () => rerenderProperty())
+		);
+
+		// The tags widget rebuilds its pills with full names on every edit.
+		this.registerEvent(
+			this.app.metadataCache.on("changed", (file) =>
+				// Let the panel finish its own re-render first.
+				window.setTimeout(() => rerenderFileProperty(this.app, file), 0),
+			),
 		);
 
 		this.addSettingTab(new SettingTab(this.app, this));
