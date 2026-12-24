@@ -222,130 +222,8 @@ const rerenderFileProperty = (app: App, file: TFile) => {
 	leaves.forEach((leaf) => rerenderProperty(leaf.view.containerEl));
 };
 
-/** Root of every Bases view, in a .base file or embedded (Obsidian 1.9+). */
-const BASES_ROOT = ".bases-view";
-/** Tag links (`file.tags`, rendered values) and tag pills (editable `tags` cells). */
-const BASES_TAGS =
-	'a.tag, [data-property-type="tags"] .multi-select-pill-content > span';
-
-/** What a shortened Bases tag showed before, to restore it. */
-interface BasesOriginal {
-	full: string;
-	short: string;
-	title: string | null;
-}
-
-/** An element the user is typing in, or that sits in one. */
-const isEditing = (el: HTMLElement) =>
-	el.isContentEditable ||
-	el.closest("input, textarea, select, .multi-select-input") !== null;
-
-/**
- * Shortens the visible text of tags in Bases views (display only).
- * Bases re-renders on scroll and on every data update, so a MutationObserver per window
- * picks up new tags; it only acts on nodes inside a Bases view, once per animation frame.
- */
-class BasesTags {
-	private windows = new Map<Window, () => void>();
-	private originals = new WeakMap<HTMLElement, BasesOriginal>();
-
-	/** Start watching a window; shortens the tags already shown. */
-	observe(win: Window) {
-		if (this.windows.has(win)) return;
-		let queued = new Set<Element>();
-		let frame = 0;
-		const flush = () => {
-			frame = 0;
-			const roots = queued;
-			queued = new Set();
-			roots.forEach((root) => root.isConnected && this.shorten(root));
-		};
-		const observer = new MutationObserver((records) => {
-			for (const { target, addedNodes } of records) {
-				const inBases = (target as Element).closest?.(BASES_ROOT) != null;
-				addedNodes.forEach((node) => {
-					if (node.nodeType === Node.ELEMENT_NODE) {
-						const el = node as Element;
-						if (
-							inBases ||
-							el.matches(BASES_ROOT) ||
-							el.querySelector(BASES_ROOT)
-						)
-							queued.add(el);
-					} else if (inBases) {
-						// New text in an existing element, such as a reused tag.
-						queued.add(target as Element);
-					}
-				});
-			}
-			if (queued.size > 0 && !frame) frame = win.requestAnimationFrame(flush);
-		});
-		observer.observe(win.document.body, { childList: true, subtree: true });
-		this.windows.set(win, () => {
-			observer.disconnect();
-			if (frame) win.cancelAnimationFrame(frame);
-		});
-		this.shorten(win.document.body);
-	}
-
-	/** Stop watching a window, restoring its full names unless it is closing. */
-	disconnect(win: Window, restore = true) {
-		this.windows.get(win)?.();
-		this.windows.delete(win);
-		if (restore) this.restore(win.document);
-	}
-
-	/** Stop watching every window and restore full names. */
-	disconnectAll() {
-		[...this.windows.keys()].forEach((win) => this.disconnect(win));
-	}
-
-	private shorten(root: Element) {
-		const els = Array.from(root.querySelectorAll<HTMLElement>(BASES_TAGS));
-		if (root.matches(BASES_TAGS)) els.push(root as HTMLElement);
-		for (const el of els) {
-			if (
-				el.childElementCount > 0 ||
-				!el.closest(BASES_ROOT) ||
-				isEditing(el)
-			)
-				continue;
-			const text = el.textContent ?? "";
-			// Already done, unless Bases has since reused the element for another tag.
-			const done = this.originals.get(el);
-			if (done?.short === text) continue;
-			const short = text.slice(text.lastIndexOf("/") + 1).replaceAll("#", "");
-			if (short === text || !short) continue;
-			this.originals.set(el, {
-				full: text,
-				short,
-				title: done ? done.title : el.getAttribute("title"),
-			});
-			el.setAttribute("title", text);
-			el.classList.add(BASETAG);
-			el.textContent = short;
-		}
-	}
-
-	private restore(doc: Document) {
-		doc
-			.querySelectorAll<HTMLElement>(`${BASES_ROOT} .${BASETAG}`)
-			.forEach((el) => {
-				const original = this.originals.get(el);
-				if (!original) return;
-				this.originals.delete(el);
-				el.classList.remove(BASETAG);
-				if (original.title === null) el.removeAttribute("title");
-				else el.setAttribute("title", original.title);
-				if (el.textContent === original.short)
-					el.textContent = original.full;
-			});
-	}
-}
-
 export default class TagRenderer extends Plugin {
 	public settings: SettingParams = DEFAULT_SETTING;
-	private basesTags = new BasesTags();
 
 	async onload() {
 		vaultName = this.app.vault.getName();
@@ -393,36 +271,8 @@ export default class TagRenderer extends Plugin {
 			),
 		);
 
-		// Opt-in: shorten tags in Bases views.
-		this.app.workspace.onLayoutReady(() => this.updateBasesTags());
-		this.registerEvent(
-			this.app.workspace.on("window-open", (_, win) => {
-				if (this.settings.renderOnBases) this.basesTags.observe(win);
-			}),
-		);
-		this.registerEvent(
-			this.app.workspace.on("window-close", (_, win) =>
-				this.basesTags.disconnect(win, false),
-			),
-		);
-		this.register(() => this.basesTags.disconnectAll());
-
 		this.addSettingTab(new SettingTab(this.app, this));
 	}
-
-	/** Watch every open window for Bases tags, or stop and restore full names. */
-	updateBasesTags() {
-		if (!this.settings.renderOnBases) {
-			this.basesTags.disconnectAll();
-			return;
-		}
-		const wins = new Set<Window>([window]);
-		this.app.workspace.iterateAllLeaves((leaf) =>
-			wins.add(leaf.view.containerEl.win),
-		);
-		wins.forEach((win) => this.basesTags.observe(win));
-	}
-
 	async loadSettings() {
 		this.settings = Object.assign(
 			{},
@@ -437,12 +287,10 @@ export default class TagRenderer extends Plugin {
 
 interface SettingParams {
 	renderOnEditor: boolean;
-	renderOnBases: boolean;
 }
 
 const DEFAULT_SETTING: SettingParams = {
 	renderOnEditor: true,
-	renderOnBases: false,
 };
 
 class SettingTab extends PluginSettingTab {
@@ -464,20 +312,6 @@ class SettingTab extends PluginSettingTab {
 				toggle.onChange(async (value) => {
 					setting.renderOnEditor = value;
 					await this.plugin.saveSettings();
-				});
-			});
-
-		new Setting(containerEl)
-			.setName("Base names in Bases views (experimental)")
-			.setDesc(
-				"Show basetags in Bases tables and cards. Display only; relies on Obsidian's internal markup, so it may stop working after an update.",
-			)
-			.addToggle((toggle) => {
-				toggle.setValue(setting.renderOnBases);
-				toggle.onChange(async (value) => {
-					setting.renderOnBases = value;
-					await this.plugin.saveSettings();
-					this.plugin.updateBasesTags();
 				});
 			});
 	}
