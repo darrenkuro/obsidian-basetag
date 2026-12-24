@@ -4,7 +4,10 @@ This plugin renders only the basename for tags while maintaining the nested stru
 
 It also appends a new class name (`basename-tag`) so it's possible to add custom style to it.
 
-Tags in Bases views are not covered: they show their full names.
+Tags in Bases views show their full names by default. The setting **Base names in Bases views (experimental)**,
+off by default, shortens them in Bases tables and cards too, with the full tag in a tooltip. It only changes what is
+displayed, never the note, but Obsidian has no API for this: it relies on Bases' internal markup and may stop working
+after an Obsidian update.
 
 > [!NOTE]
 > **Maintenance mode.** I no longer use Obsidian: my notes have moved to a custom database system of my own, so this
