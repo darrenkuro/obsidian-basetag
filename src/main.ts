@@ -265,10 +265,11 @@ export default class TagRenderer extends Plugin {
 
 		// The tags widget rebuilds its pills with full names on every edit.
 		this.registerEvent(
-			this.app.metadataCache.on("changed", (file) =>
-				// Let the panel finish its own re-render first.
-				window.setTimeout(() => rerenderFileProperty(this.app, file), 0),
-			),
+			this.app.metadataCache.on("changed", (file) => {
+				// After the note's own re-render, and again after the side panel's (debounced 10 ms).
+				for (const delay of [0, 100])
+					window.setTimeout(() => rerenderFileProperty(this.app, file), delay);
+			}),
 		);
 
 		this.addSettingTab(new SettingTab(this.app, this));
