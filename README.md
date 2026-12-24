@@ -4,6 +4,8 @@ This plugin renders only the basename for tags while maintaining the nested stru
 
 It also appends a new class name (`basename-tag`) so it's possible to add custom style to it.
 
+Tags in Bases views are not covered: they show their full names.
+
 > [!NOTE]
 > **Maintenance mode.** I no longer use Obsidian: my notes have moved to a custom database system of my own, so this
 > plugin is not actively developed. It is not archived either. It is kept working with the latest Obsidian release
